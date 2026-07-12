@@ -1,0 +1,9 @@
+# Runtime dependencies for the Lambda package, pinned so a deploy is reproducible.
+# uvicorn is deliberately absent: Mangum replaces it in production, and its
+# [standard] extras (uvloop, httptools, watchfiles) add ~15 MB of dead weight.
+fastapi==0.139.0
+mangum==0.21.0
+psycopg2-binary==2.9.12
+pydantic==2.13.4
+python-dotenv==1.2.2
+SQLAlchemy==2.0.51

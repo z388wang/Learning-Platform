@@ -1,0 +1,60 @@
+name: Deploy to Lambda
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the job request a short-lived OIDC token from AWS
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  FUNCTION_NAME: my-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build deployment package
+        run: |
+          # Force Linux wheels: the runner's own platform is irrelevant, the
+          # package has to run on Lambda's Amazon Linux x86_64.
+          pip install \
+            --target package \
+            --platform manylinux2014_x86_64 \
+            --implementation cp \
+            --python-version 3.12 \
+            --only-binary=:all: \
+            -r requirements-lambda.txt
+          cp -r app package/
+          cd package && zip -qr ../function.zip .
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy
+        run: |
+          aws lambda update-function-code \
+            --function-name "$FUNCTION_NAME" \
+            --zip-file fileb://function.zip
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+
+      - name: Smoke test
+        run: |
+          # Fail the deploy loudly rather than leaving a broken function live.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/health")
+          echo "GET /health -> $code"
+          test "$code" = "200"
+        env:
+          API_URL: https://n554irou7eocwuqzwupy664i6a0rbkvr.lambda-url.us-east-1.on.aws
