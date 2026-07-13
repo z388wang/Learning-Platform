@@ -14,25 +14,11 @@ env:
   FUNCTION_NAME: my-api
   API_URL: https://n554irou7eocwuqzwupy664i6a0rbkvr.lambda-url.us-east-1.on.aws
 
+# One job on purpose. Splitting tests into their own job meant a second
+# checkout, Python setup and pip install for no benefit: steps run in order and
+# a failure aborts the rest, so tests still gate the deploy either way.
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - run: pip install -r requirements.txt
-
-      # Runs against in-memory SQLite, so no database credential is needed here.
-      - run: pytest -q
-
   deploy:
-    # A failing test blocks the deploy outright: this job never starts.
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,10 +29,15 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      - name: Test
+        # Nothing below this runs if a test fails, so a broken change cannot
+        # reach production. Uses in-memory SQLite; no database credential needed.
+        run: pytest -q
 
       - name: Migrate the database
         # Before the code deploy, so a new column exists by the time the code
-        # that selects it goes live. Uses Neon's direct (unpooled) URL, which is
+        # selecting it goes live. Uses Neon's direct (unpooled) URL, which is
         # what Neon recommends for DDL.
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
