@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import items
+from app.routers import auth, items
 
 # The schema is owned by Alembic ("alembic upgrade head", run from CI before
 # each deploy). Creating tables from the app on startup would only ever add
@@ -21,6 +21,7 @@ app.add_middleware(
 )
 
 # Register route groups
+app.include_router(auth.router)
 app.include_router(items.router)
 
 

@@ -8,6 +8,12 @@ psycopg2-binary
 python-dotenv
 mangum
 
+# Auth: JWT signing, password hashing, OAuth2 form parsing, EmailStr validation
+PyJWT
+bcrypt
+python-multipart
+email-validator
+
 # Schema migrations (run from CI, never from the app)
 alembic
 

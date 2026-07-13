@@ -11,14 +11,17 @@ def test_health_is_public(anon_client):
     assert r.json() == {"status": "healthy"}
 
 
-def test_items_require_api_key(anon_client):
+def test_items_require_a_token(anon_client):
     assert anon_client.get("/items").status_code == 401
     assert anon_client.post("/items", json={"name": "x"}).status_code == 401
     assert anon_client.delete("/items/1").status_code == 401
 
 
-def test_wrong_api_key_is_rejected(anon_client):
-    r = anon_client.get("/items", headers={"X-API-Key": "not-the-key"})
+def test_a_forged_token_is_rejected(anon_client):
+    import jwt
+
+    forged = jwt.encode({"sub": "1"}, "not-the-server-secret", algorithm="HS256")
+    r = anon_client.get("/items", headers={"Authorization": f"Bearer {forged}"})
     assert r.status_code == 401
 
 
