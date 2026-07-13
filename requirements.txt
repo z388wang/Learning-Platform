@@ -1,3 +1,5 @@
+# Local development and CI. The Lambda package installs requirements-lambda.txt
+# instead, which is pinned and leaves out everything below that runtime needs.
 fastapi
 uvicorn[standard]
 sqlalchemy
@@ -5,3 +7,10 @@ pydantic
 psycopg2-binary
 python-dotenv
 mangum
+
+# Schema migrations (run from CI, never from the app)
+alembic
+
+# Tests
+pytest
+httpx

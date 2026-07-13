@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import Base, engine
 from app.routers import items
 
-# Create database tables on startup (for learning; use migrations in production)
-Base.metadata.create_all(bind=engine)
+# The schema is owned by Alembic ("alembic upgrade head", run from CI before
+# each deploy). Creating tables from the app on startup would only ever add
+# missing tables, never alter existing ones, so a new column would silently
+# never reach the database.
 
 app = FastAPI(title="My API", version="0.1.0")
 

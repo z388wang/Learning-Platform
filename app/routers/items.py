@@ -2,9 +2,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import models, schemas
+from app.auth import require_api_key
 from app.database import get_db
 
-router = APIRouter(prefix="/items", tags=["items"])
+# Every route here needs the API key. "/" and "/health" stay public so CI and
+# uptime checks can reach them without a credential.
+router = APIRouter(
+    prefix="/items",
+    tags=["items"],
+    dependencies=[Depends(require_api_key)],
+)
 
 
 # Paths are "" rather than "/" so the full route is "/items", not "/items/".
