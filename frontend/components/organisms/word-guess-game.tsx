@@ -29,6 +29,7 @@ import { LEVELS } from "@/lib/levels";
 const WORD_LENGTH = 4;
 const MAX_CHANCES = 3;
 const MAX_HINTS = 3;
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type Status = "playing" | "cleared" | "won" | "lost";
 
@@ -205,7 +206,7 @@ export function WordGuessGame() {
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-muted">
           <Image
             key={level.image}
-            src={encodeURI(level.image)}
+            src={`${BASE_PATH}${encodeURI(level.image)}`}
             alt="看图猜成语"
             fill
             sizes="(max-width: 640px) 100vw, 400px"

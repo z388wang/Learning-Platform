@@ -57,6 +57,8 @@ required.
 
 ## Frontend
 
+Live on GitHub Pages: **https://z388wang.github.io/Learning-Platform/**
+
 A pure-frontend app (no backend calls). From `frontend/`:
 
 ```powershell
@@ -77,12 +79,11 @@ project grid).
 
 ## Deployment
 
-The backend is live on an AWS Lambda Function URL:
-
-**https://n554irou7eocwuqzwupy664i6a0rbkvr.lambda-url.us-east-1.on.aws** — try
-`/docs` (interactive API) or `/health`.
-
-A push to `master` that changes anything under `backend/` runs
-`.github/workflows/deploy.yml`: it runs the tests, applies database migrations, and
-deploys the backend to AWS Lambda. Frontend-only changes don't trigger it, and the
-frontend has no deploy pipeline yet.
+- **Backend** — AWS Lambda Function URL:
+  **https://n554irou7eocwuqzwupy664i6a0rbkvr.lambda-url.us-east-1.on.aws**
+  (try `/docs` or `/health`). A push to `master` touching `backend/**` runs
+  `.github/workflows/deploy.yml` (test → migrate → deploy to Lambda).
+- **Frontend** — GitHub Pages:
+  **https://z388wang.github.io/Learning-Platform/**. A push touching `frontend/**`
+  runs `.github/workflows/deploy-pages.yml`, a static export served under the
+  `/Learning-Platform` base path.
