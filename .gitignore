@@ -1,5 +1,16 @@
+# Python (backend)
 venv/
 __pycache__/
 *.pyc
 local.db
 .env
+
+# Node (frontend)
+node_modules/
+.next/
+
+# Local env overrides
+.env*.local
+
+# OS
+.DS_Store

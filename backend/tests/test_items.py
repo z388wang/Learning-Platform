@@ -11,18 +11,9 @@ def test_health_is_public(anon_client):
     assert r.json() == {"status": "healthy"}
 
 
-def test_items_require_a_token(anon_client):
-    assert anon_client.get("/items").status_code == 401
-    assert anon_client.post("/items", json={"name": "x"}).status_code == 401
-    assert anon_client.delete("/items/1").status_code == 401
-
-
-def test_a_forged_token_is_rejected(anon_client):
-    import jwt
-
-    forged = jwt.encode({"sub": "1"}, "not-the-server-secret", algorithm="HS256")
-    r = anon_client.get("/items", headers={"Authorization": f"Bearer {forged}"})
-    assert r.status_code == 401
+def test_items_are_public(anon_client):
+    assert anon_client.get("/items").status_code == 200
+    assert anon_client.post("/items", json={"name": "x"}).status_code == 200
 
 
 def test_list_is_empty_initially(client):

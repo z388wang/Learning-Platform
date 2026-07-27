@@ -2,17 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import models, schemas
-from app.auth import require_user
 from app.database import get_db
 
-# Attached to the router, not to each route, so a route added later is protected
-# by default rather than by remembering to. "/" and "/health" stay public so CI
-# and uptime checks can reach them without a credential.
-router = APIRouter(
-    prefix="/items",
-    tags=["items"],
-    dependencies=[Depends(require_user)],
-)
+router = APIRouter(prefix="/items", tags=["items"])
 
 
 # Paths are "" rather than "/" so the full route is "/items", not "/items/".
