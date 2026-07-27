@@ -77,6 +77,11 @@ project grid).
 
 ## Deployment
 
+The backend is live on an AWS Lambda Function URL:
+
+**https://n554irou7eocwuqzwupy664i6a0rbkvr.lambda-url.us-east-1.on.aws** — try
+`/docs` (interactive API) or `/health`.
+
 A push to `master` that changes anything under `backend/` runs
 `.github/workflows/deploy.yml`: it runs the tests, applies database migrations, and
 deploys the backend to AWS Lambda. Frontend-only changes don't trigger it, and the
